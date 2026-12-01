@@ -27,7 +27,6 @@ EXCEPTION
 END;
 /
 
--- Test it - THIS is your screenshot for Q1 + Q7:
 SELECT fn_is_blocked_day(TO_DATE('2026-12-01','YYYY-MM-DD')) AS tue_dec1 FROM DUAL;
 SELECT fn_is_blocked_day(TO_DATE('2026-12-05','YYYY-MM-DD')) AS sat_dec5 FROM DUAL;
 SELECT fn_is_blocked_day(TO_DATE('2026-12-25','YYYY-MM-DD')) AS christmas FROM DUAL;
