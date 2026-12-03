@@ -1,4 +1,25 @@
 # KigaliClean
+*Name:* Mulisa Sharon | *Student ID:* 20251IMA030 | *Group:* GROUP C | *PDB:* Kigaliclean
+*Course:* INSY 8311 Database Development with PL/SQL | *Instructor:* Eric Maniraguha
+
+## Problem and Objectives
+Kigali produces waste every day, but cleaners don't know which zone is dirtiest right now. Some zones overflow while others are cleaned twice.
+
+*Main Objective:* Build KigaliClean to track waste collection and recycling in Kigali by zone, truck, and waste type, and alert cleaners where to go.
+
+*Specific Objectives:*
+1. Store clean 3NF data for zones, trucks, products, scans and holidays
+2. Enforce business rules in PL/SQL - block product/scan creation on weekdays/holidays
+3. Audit every denied attempt
+4. Prevent SQL injection and control access
+5. Show a live Cleaner Alert Dashboard so cleaners know the dirtiest zones
+
+## Data Source
+- *Dataset:* Waste Management and Recycling India (Cleaned) - used as base and adapted to Kigali zones
+- *Link:* https://www.kaggle.com/datasets/xixama/waste-management-and-recycling-india-cleaned
+- *Licence:* Kaggle / CC0 - free for academic use
+- *Size:* ∼10,000 rows in raw CSV, cleaned to Kigali zones
+- *Dataset Card:* [data/dataset_card.md](data/dataset_card.md)
 
 ## Phase I – Business Process Modeling
 
@@ -58,3 +79,33 @@ Kigaliclean tracks plastic bottle scans in Kigali. Users scan a bottle barcode, 
 - CHECK: bottle_count -5 fails
 - UNIQUE: duplicate RWANDA fails
 - NOT NULL: NULL product_label fails
+  
+## Database Design
+- *ERD:* `docs/design/erd.png`
+- *Data Dictionary:* `docs/design/data_dictionary.md`
+- *Normalization:* UNF -> 1NF -> 2NF -> 3NF in `docs/design/normalization.md`
+- *Main Tables:* ZONE, TRUCK, PRODUCT, SCAN, HOLIDAY, AUDIT_LOG
+
+## PL/SQL, Triggers and Security
+- *Function:* `fn_is_blocked_day()` - returns DENIED on weekday/holiday
+- *Triggers:* PRODUCT (BEFORE INSERT) and SCAN (compound) block INSERT on blocked days with ORA-20001 / ORA-20002
+- *Audit Log:* AUTONOMOUS TRANSACTION - DENIED row stays even after rollback. Stores user, date, table, operation, result.
+- *Access Control:* Only admin can INSERT into HOLIDAY. Normal user blocked.
+- *SQL Injection:* All queries use bind variables. Test `' OR '1'='1` returns 0 rows.
+
+## Innovation - Cleaner Alert Dashboard
+*What it does:* Shows dirtiest zones by uncollected scans, and generates a list: Zone -> Truck -> Cleaner to send.
+*Tool:* Python + Excel Dashboard (see `innovation/README.md`)
+*How:* Reads SCAN + ZONE from PDB Kigaliclean, ranks zones by dirty score, exports `cleaner_alerts.csv`
+
+## Data Pipeline, Challenges and Future Work
+*Pipeline:* See `docs/pipeline/data_pipeline.png`
+Raw Kaggle CSV -> Quality Check -> PDB Kigaliclean -> Cleaning/Loading -> Business Logic (PL/SQL) -> Rules/Security/Auditing -> Innovation Dashboard -> Final Results: Cleaner Alerts + Reports
+
+*Challenges:* Dataset was India data, I adapted zones to Kigali. Live SQL does not give .trc files, so I used EXPLAIN PLAN as TKPROF equivalent. Triggers rolling back audit log - solved with AUTONOMOUS TRANSACTION.
+
+*Future Work:* Add SMS alerts to cleaners via ORDS, add truck GPS, add recycling forecast with Machine Learning.
+
+## References
+- Oracle PL/SQL Documentation. (2024). Oracle Corporation.
+- Kaggle. (2024). Waste Management and Recycling India (Cleaned) Dataset.
